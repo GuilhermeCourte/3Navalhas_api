@@ -11,20 +11,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $desc = $_POST['PRODUTO_DESC'] ?? null;
     $preco = $_POST['PRODUTO_PRECO'] ?? null;
     $imagem = $_POST['PRODUTO_IMAGEM'] ?? null;
+    $duracao = $_POST['PRODUTO_DURACAO'] ?? null; // NOVO: Captura da duração
     $desconto = $_POST['PRODUTO_DESCONTO'] ?? '0'; // Assumindo default 0 ou outro valor
     $categoria_id = $_POST['CATEGORIA_ID'] ?? '1'; // Assumindo default 1 ou outro valor
     $ativo = $_POST['PRODUTO_ATIVO'] ?? '1'; // Assumindo default 1 (ativo) ou outro valor
 
-    // Verificação básica para campos obrigatórios
-    if (empty($nome) || empty($desc) || empty($preco) || empty($imagem)) {
+    // Verificação básica para campos obrigatórios (incluindo duração, se for obrigatório)
+    if (empty($nome) || empty($desc) || empty($preco) || empty($imagem) || empty($duracao)) { // Duração adicionada aqui
         echo json_encode(["status" => "error", "message" => "Dados essenciais do produto estão faltando."]);
-        error_log("Erro: Dados essenciais do produto faltando para inserção.", 0);
+        error_log("Erro: Dados essenciais do produto faltando para inserção (nome, descrição, preço, imagem, duração).", 0);
         exit();
     }
 
-    // Preparar a consulta SQL para incluir todos os campos da classe Produto.kt
-    $stmt = $conn->prepare("INSERT INTO produtos (PRODUTO_NOME, PRODUTO_DESC, PRODUTO_PRECO, PRODUTO_DESCONTO, CATEGORIA_ID, PRODUTO_ATIVO, PRODUTO_IMAGEM) 
-                            VALUES (:nome, :desc, :preco, :desconto, :categoria_id, :ativo, :imagem)");
+    // Preparar a consulta SQL para incluir todos os campos, incluindo PRODUTO_DURACAO
+    $stmt = $conn->prepare("INSERT INTO produtos (PRODUTO_NOME, PRODUTO_DESC, PRODUTO_PRECO, PRODUTO_DESCONTO, CATEGORIA_ID, PRODUTO_ATIVO, PRODUTO_IMAGEM, PRODUTO_DURACAO) 
+                            VALUES (:nome, :desc, :preco, :desconto, :categoria_id, :ativo, :imagem, :duracao)");
     
     // Bind dos parâmetros
     $stmt->bindParam(':nome', $nome);
@@ -34,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $stmt->bindParam(':categoria_id', $categoria_id);
     $stmt->bindParam(':ativo', $ativo);
     $stmt->bindParam(':imagem', $imagem);
+    $stmt->bindParam(':duracao', $duracao); // NOVO: Bind da duração
 
     if ($stmt->execute()) {
         echo json_encode(["status" => "success", "message" => "Produto incluído com sucesso!", "PRODUTO_ID" => $conn->lastInsertId()]);

@@ -12,9 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $desc = $_POST['PRODUTO_DESC'] ?? null;
     $preco = $_POST['PRODUTO_PRECO'] ?? null;
     $imagem = $_POST['PRODUTO_IMAGEM'] ?? null;
-    $desconto = $_POST['PRODUTO_DESCONTO'] ?? null; // Assumir valor se não enviado? Ou apenas atualizar se existir?
-    $categoria_id = $_POST['CATEGORIA_ID'] ?? null; // Assumir valor se não enviado?
-    $ativo = $_POST['PRODUTO_ATIVO'] ?? null; // Assumir valor se não enviado?
+    $duracao = $_POST['PRODUTO_DURACAO'] ?? null; // NOVO: Captura da duração
+    $desconto = $_POST['PRODUTO_DESCONTO'] ?? null; 
+    $categoria_id = $_POST['CATEGORIA_ID'] ?? null; 
+    $ativo = $_POST['PRODUTO_ATIVO'] ?? null; 
 
     // Validação básica
     if (empty($id)) {
@@ -31,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($desc !== null) { $set_clauses[] = "PRODUTO_DESC = :desc"; $params[':desc'] = $desc; }
     if ($preco !== null) { $set_clauses[] = "PRODUTO_PRECO = :preco"; $params[':preco'] = $preco; }
     if ($imagem !== null) { $set_clauses[] = "PRODUTO_IMAGEM = :imagem"; $params[':imagem'] = $imagem; }
+    if ($duracao !== null) { $set_clauses[] = "PRODUTO_DURACAO = :duracao"; $params[':duracao'] = $duracao; } // NOVO: Duração adicionada aqui
     if ($desconto !== null) { $set_clauses[] = "PRODUTO_DESCONTO = :desconto"; $params[':desconto'] = $desconto; }
     if ($categoria_id !== null) { $set_clauses[] = "CATEGORIA_ID = :categoria_id"; $params[':categoria_id'] = $categoria_id; }
     if ($ativo !== null) { $set_clauses[] = "PRODUTO_ATIVO = :ativo"; $params[':ativo'] = $ativo; }
@@ -48,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     foreach ($params as $key => &$val) { // Usar & para passar por referência
         $stmt->bindParam($key, $val);
     }
-    // Não precisa de bindParam para $id novamente, já está em $params
 
     if ($stmt->execute()) {
         if ($stmt->rowCount() > 0) {
