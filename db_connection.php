@@ -1,10 +1,10 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "3navalhas_db";
+$servername = "www.thyagoquintas.com.br";
+$username = "engenharia_58";
+$password = "capivara";
+$dbname = "engenharia_58";
 
 try {
     $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
